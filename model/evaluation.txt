@@ -1,0 +1,20 @@
+PIXELGUARD - EXPERIMENT 2
+
+Test accuracy: 0.6933
+
+                    precision    recall  f1-score   support
+
+            normal       0.70      0.68      0.69        38
+    missing_pixels       0.76      0.76      0.76        37
+ unexpected_pixels       0.79      0.87      0.82        38
+multiple_anomalies       0.50      0.46      0.48        37
+
+          accuracy                           0.69       150
+         macro avg       0.69      0.69      0.69       150
+      weighted avg       0.69      0.69      0.69       150
+
+Confusion matrix:
+[[26  0  4  8]
+ [ 0 28  0  9]
+ [ 5  0 33  0]
+ [ 6  9  5 17]]

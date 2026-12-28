@@ -1,0 +1,124 @@
+{
+  "name": "PixelGuard \u2014 LED Matrix Fault Recognition",
+  "selected_experiment": 3,
+  "source_model_file": "model/pixelguard_best.keras",
+  "source_model_sha256": "36074a4b2921853f96644ee5f5447dbb0efb4f0127e07148a1b859d16795ef54",
+  "export_format": "TensorFlow.js LayersModel (lossless float32)",
+  "classes": [
+    "normal",
+    "missing_pixels",
+    "unexpected_pixels",
+    "multiple_anomalies"
+  ],
+  "input_shape": [
+    64,
+    64,
+    3
+  ],
+  "preprocessing": {
+    "color_mode": "rgb",
+    "resize": [
+      64,
+      64
+    ],
+    "interpolation": "nearest (matches tf.keras.utils.load_img default)",
+    "normalization": "divide by 255.0 to [0, 1]"
+  },
+  "parameters": 25796,
+  "weights_bytes": 103184,
+  "reference_pattern": [
+    "00111100",
+    "01100110",
+    "11000011",
+    "11000011",
+    "01100110",
+    "11000011",
+    "11000011",
+    "01111110"
+  ],
+  "dataset": {
+    "type": "synthetic",
+    "reference": "fixed digit 8 (8x8 LED matrix)",
+    "images_per_class": 250,
+    "total_images": 1000,
+    "split": {
+      "train": 700,
+      "val": 150,
+      "test": 150
+    },
+    "seed": 42
+  },
+  "evaluation": {
+    "test_accuracy": 0.6933,
+    "test_correct": 104,
+    "test_total": 150,
+    "test_loss": 0.8534,
+    "confusion_matrix": [
+      [
+        26,
+        0,
+        4,
+        8
+      ],
+      [
+        0,
+        28,
+        0,
+        9
+      ],
+      [
+        5,
+        0,
+        33,
+        0
+      ],
+      [
+        6,
+        9,
+        5,
+        17
+      ]
+    ],
+    "per_class": {
+      "normal": {
+        "precision": 0.7027,
+        "recall": 0.6842,
+        "f1": 0.6933,
+        "support": 38
+      },
+      "missing_pixels": {
+        "precision": 0.7568,
+        "recall": 0.7568,
+        "f1": 0.7568,
+        "support": 37
+      },
+      "unexpected_pixels": {
+        "precision": 0.7857,
+        "recall": 0.8684,
+        "f1": 0.825,
+        "support": 38
+      },
+      "multiple_anomalies": {
+        "precision": 0.5,
+        "recall": 0.4595,
+        "f1": 0.4789,
+        "support": 37
+      }
+    },
+    "macro_avg_f1": 0.6885,
+    "evaluation_txt_note": "model/evaluation.txt retains a legacy header string 'EXPERIMENT 2' from train_model.py lines 242/258, while dataset/metadata.json identifies this run as Experiment 3 (test accuracy 0.6933)."
+  },
+  "experiment_4_not_selected": {
+    "test_accuracy": 0.2467,
+    "test_loss": 1.3941,
+    "reason": "Collapsed to predicting only multiple_anomalies (100% recall on that class, 0% on the other three) after applying class weights with an extra 1.5x multiplier on multiple_anomalies."
+  },
+  "export_verification": {
+    "max_abs_diff_dataset_1000": 9.5367431640625e-07,
+    "argmax_agreement_dataset_1000": "1000/1000",
+    "max_abs_diff_unseen_20": 4.172325134277344e-07,
+    "argmax_agreement_unseen_20": "20/20",
+    "source_tf_version": "2.22.1",
+    "source_numpy_version": "2.5.4"
+  }
+}

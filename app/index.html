@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="PixelGuard — Client-side LED Matrix Fault Recognition powered by a compact CNN running 100% locally in your browser." />
+  <title>PixelGuard — LED Matrix Fault Recognition</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <!-- Sticky Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand">
+        <div class="brand-led-icon" aria-hidden="true">
+          <span class="on-cyan"></span><span class="on-cyan"></span><span></span>
+          <span class="on-green"></span><span></span><span class="on-amber"></span>
+          <span></span><span class="on-cyan"></span><span class="on-cyan"></span>
+        </div>
+        <div class="brand-text">
+          <strong>PixelGuard</strong>
+          <small>LED MATRIX VISUAL PATTERN CLASSIFIER</small>
+        </div>
+      </a>
+
+      <div class="topbar-pills">
+        <span class="pill pill-privacy" title="No images ever leave your device">
+          <span class="pill-dot"></span>
+          100% Local • No Upload
+        </span>
+        <span class="pill status-pill loading" id="model-status-pill" aria-live="polite">
+          <span class="pill-dot"></span>
+          <span id="model-status-text">Loading model…</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="top">
+    <!-- Hero Section -->
+    <section class="hero" aria-label="Project overview">
+      <div>
+        <span class="eyebrow">Computer Vision Assignment • Experiment 3 Selected</span>
+        <h1>
+          <span class="accent">PixelGuard</span> — LED Matrix Fault Recognition
+        </h1>
+        <p class="hero-lead">
+          Inspect synthetic 8×8 LED matrix images directly inside your browser. A compact 3-layer convolutional neural network classifies four visual pattern categories locally using JavaScript <code>Float32Array</code> inference—zero servers, zero cloud APIs, and zero external data transfer.
+        </p>
+        <div class="hero-stats">
+          <div class="stat-chip"><strong>69.33%</strong>Test Acc (104/150)</div>
+          <div class="stat-chip"><strong>64×64</strong>RGB Input [0, 1]</div>
+          <div class="stat-chip"><strong>25,796</strong>Parameters</div>
+          <div class="stat-chip"><strong id="hero-model-size">0.11 MB</strong>Exported Model</div>
+        </div>
+      </div>
+
+      <div class="ref-matrix-card" aria-label="Fixed digit 8 reference pattern">
+        <div class="ref-matrix-label">Reference Pattern</div>
+        <div class="ref-grid" id="reference-grid"></div>
+        <div class="ref-matrix-caption">Fixed digit-8 baseline (8×8 synthetic matrix)</div>
+      </div>
+    </section>
+
+    <!-- Local-file / Error Banners -->
+    <div class="banner banner-warning hidden" id="file-protocol-banner" role="alert">
+      <span class="banner-icon">⚠️</span>
+      <div>
+        <p><strong>Local server required for loading model files.</strong></p>
+        <p>Browsers block <code>fetch()</code> requests from <code>file://</code> URLs. Start a local static server inside the <code>PixelGuard/app</code> folder and open <code>http://localhost:8000</code>:</p>
+        <pre>py -m http.server 8000</pre>
+      </div>
+    </div>
+
+    <div class="banner banner-error hidden" id="error-banner" role="alert">
+      <span class="banner-icon">⛔</span>
+      <div>
+        <p id="error-message">An unexpected error occurred.</p>
+      </div>
+    </div>
+
+    <!-- Main Interactive Analyzer -->
+    <section class="analyzer-grid" aria-label="Interactive fault classifier">
+      <!-- Input Panel -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2>1. Load or Generate Matrix Image</h2>
+          <span class="panel-sub">PNG / JPG / WebP / BMP</span>
+        </div>
+
+        <label class="dropzone" id="dropzone" for="file-input">
+          <input type="file" id="file-input" accept="image/*" />
+          <span class="dropzone-icon" aria-hidden="true">⬆</span>
+          <span class="dropzone-title">Click to upload or drag &amp; drop an image</span>
+          <span class="dropzone-hint">Processed strictly in browser memory • Never uploaded</span>
+        </label>
+
+        <div class="preview-row">
+          <div class="preview-box">
+            <div class="preview-label">
+              <span>Preview</span>
+              <span id="orig-dims">—</span>
+            </div>
+            <div class="preview-stage">
+              <img id="preview-img" class="hidden" alt="Selected LED matrix preview" />
+              <div class="preview-empty" id="preview-empty">No image selected</div>
+            </div>
+          </div>
+
+          <div class="preview-box">
+            <div class="preview-label">
+              <span>Model Input</span>
+              <span>64×64 NN</span>
+            </div>
+            <div class="preview-stage">
+              <canvas id="input-canvas" width="64" height="64" class="pixelated hidden" aria-label="64 by 64 nearest-neighbor model input"></canvas>
+              <div class="preview-empty" id="canvas-empty">Awaiting image</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="source-meta" id="source-meta">
+          <span id="source-name">Source: none</span>
+          <span id="source-origin">Origin: —</span>
+        </div>
+
+        <div class="predict-row">
+          <button type="button" class="btn btn-primary" id="predict-btn" disabled>
+            <span id="predict-spinner" class="spinner hidden" aria-hidden="true"></span>
+            <span id="predict-btn-label">Predict Fault Pattern</span>
+          </button>
+          <button type="button" class="btn btn-secondary" id="clear-btn" disabled>Clear</button>
+        </div>
+
+        <!-- Held-out Test Samples -->
+        <div class="sub-section">
+          <div class="sub-section-title">
+            <span>Held-out Test-Split Samples</span>
+            <span class="tag">8 synthetic PNGs (2 / class)</span>
+          </div>
+          <div class="sample-grid" id="sample-grid">
+            <div class="preview-empty" style="grid-column: 1 / -1;">Loading samples…</div>
+          </div>
+        </div>
+
+        <!-- Client-side Unseen Synthetic Generator -->
+        <div class="sub-section">
+          <div class="sub-section-title">
+            <span>Generate Unseen Synthetic Image</span>
+            <span class="tag">in-browser canvas</span>
+          </div>
+          <div class="gen-row">
+            <select id="gen-class-select" class="gen-select" aria-label="Choose class to generate">
+              <option value="random">Random class</option>
+              <option value="normal">normal</option>
+              <option value="missing_pixels">missing_pixels</option>
+              <option value="unexpected_pixels">unexpected_pixels</option>
+              <option value="multiple_anomalies">multiple_anomalies</option>
+            </select>
+            <button type="button" class="btn btn-secondary btn-sm" id="gen-btn">
+              Generate Unseen Sample
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Output Panel -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2>2. Classification Result</h2>
+          <span class="panel-sub">Softmax • 4 classes</span>
+        </div>
+
+        <div class="verdict-card" id="verdict-card" data-class="">
+          <div class="verdict-top">
+            <div>
+              <div class="verdict-kicker">Predicted Visual Pattern</div>
+              <div class="verdict-class" id="verdict-class">Awaiting input</div>
+            </div>
+            <div class="confidence-box">
+              <div class="confidence-value" id="verdict-confidence">—</div>
+              <div class="confidence-label">Confidence</div>
+            </div>
+          </div>
+          <p class="verdict-note" id="verdict-note">
+            Upload an LED matrix image, choose a held-out test sample, or generate a new synthetic image, then click <strong>Predict Fault Pattern</strong>.
+          </p>
+          <div class="ground-truth-pill hidden" id="ground-truth-pill"></div>
+        </div>
+
+        <div class="prob-list" id="prob-list" aria-label="Class probability breakdown">
+          <div class="prob-item" data-class="normal">
+            <div class="prob-header">
+              <span class="prob-name"><span class="prob-dot"></span>Normal <span class="prob-code">(normal)</span></span>
+              <span class="prob-pct" id="pct-normal">0.00%</span>
+            </div>
+            <div class="prob-track"><div class="prob-fill" id="bar-normal"></div></div>
+          </div>
+
+          <div class="prob-item" data-class="missing_pixels">
+            <div class="prob-header">
+              <span class="prob-name"><span class="prob-dot"></span>Missing Pixels <span class="prob-code">(missing_pixels)</span></span>
+              <span class="prob-pct" id="pct-missing_pixels">0.00%</span>
+            </div>
+            <div class="prob-track"><div class="prob-fill" id="bar-missing_pixels"></div></div>
+          </div>
+
+          <div class="prob-item" data-class="unexpected_pixels">
+            <div class="prob-header">
+              <span class="prob-name"><span class="prob-dot"></span>Unexpected Pixels <span class="prob-code">(unexpected_pixels)</span></span>
+              <span class="prob-pct" id="pct-unexpected_pixels">0.00%</span>
+            </div>
+            <div class="prob-track"><div class="prob-fill" id="bar-unexpected_pixels"></div></div>
+          </div>
+
+          <div class="prob-item" data-class="multiple_anomalies">
+            <div class="prob-header">
+              <span class="prob-name"><span class="prob-dot"></span>Multiple Anomalies <span class="prob-code">(multiple_anomalies)</span></span>
+              <span class="prob-pct" id="pct-multiple_anomalies">0.00%</span>
+            </div>
+            <div class="prob-track"><div class="prob-fill" id="bar-multiple_anomalies"></div></div>
+          </div>
+        </div>
+
+        <div class="telemetry-bar">
+          <div class="telemetry-item">
+            <span>Inference Time</span>
+            <strong id="tel-latency">—</strong>
+          </div>
+          <div class="telemetry-item">
+            <span>Probability Sum</span>
+            <strong id="tel-sum">—</strong>
+          </div>
+          <div class="telemetry-item">
+            <span>Runtime Engine</span>
+            <strong id="tel-engine">JS Float32Array</strong>
+          </div>
+        </div>
+
+        <div class="banner banner-info" style="margin-top: 1rem; margin-bottom: 0;">
+          <span class="banner-icon">🔒</span>
+          <p>
+            <strong>Client-side privacy:</strong> Preprocessing (nearest-neighbor 64×64 resize matching Keras <code>load_img</code>, normalized to <code>[0, 1]</code>) and CNN inference execute entirely in local browser memory.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Class Definitions -->
+    <section class="section-block" aria-label="Class definitions">
+      <div class="section-heading">
+        <h2>Class Definitions</h2>
+        <span>Exact output order used by Experiment 3 model</span>
+      </div>
+      <div class="classes-grid">
+        <article class="class-card" data-class="normal">
+          <h3>1. Normal</h3>
+          <span class="class-slug">normal</span>
+          <p>All lit and unlit LEDs match the fixed digit-8 reference pattern with no missing or extra illuminated cells.</p>
+        </article>
+        <article class="class-card" data-class="missing_pixels">
+          <h3>2. Missing Pixels</h3>
+          <span class="class-slug">missing_pixels</span>
+          <p>2 to 5 LEDs that should be lit in the digit-8 reference pattern are turned off. Visual pattern only — not a hardware diagnosis.</p>
+        </article>
+        <article class="class-card" data-class="unexpected_pixels">
+          <h3>3. Unexpected Pixels</h3>
+          <span class="class-slug">unexpected_pixels</span>
+          <p>2 to 5 LEDs that should remain dark in the digit-8 reference pattern are illuminated instead (extra stray dots).</p>
+        </article>
+        <article class="class-card" data-class="multiple_anomalies">
+          <h3>4. Multiple Anomalies</h3>
+          <span class="class-slug">multiple_anomalies</span>
+          <p>Both missing (2–5 off) and unexpected (2–5 on) LED anomalies occur simultaneously. Hardest class for the model (F1 = 0.48).</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Experiment 3 Evaluation -->
+    <section class="section-block" aria-label="Experiment 3 evaluation results">
+      <div class="section-heading">
+        <h2>Experiment 3 Test Evaluation</h2>
+        <span>Held-out synthetic test split (150 images, 15% of 1,000)</span>
+      </div>
+      <div class="eval-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Per-Class Metrics</h3>
+            <span class="panel-sub">Loss: 0.8534 • Acc: 69.33%</span>
+          </div>
+          <div class="table-wrap">
+            <table class="metrics-table" id="metrics-table">
+              <thead>
+                <tr>
+                  <th>Class</th>
+                  <th class="num">Precision</th>
+                  <th class="num">Recall</th>
+                  <th class="num">F1</th>
+                  <th class="num">Support</th>
+                </tr>
+              </thead>
+              <tbody id="metrics-tbody"></tbody>
+            </table>
+          </div>
+          <div class="exp4-callout">
+            <strong>Experiment 4 was NOT selected:</strong> Test accuracy fell to <strong>24.67%</strong> (loss <code>1.3941</code>) because applying class weights with an extra 1.5× multiplier on <code>multiple_anomalies</code> collapsed the network into predicting only that class.
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Confusion Matrix</h3>
+            <span class="panel-sub">Rows: True • Cols: Predicted</span>
+          </div>
+          <div class="table-wrap">
+            <table class="cm-table" id="cm-table"></table>
+          </div>
+          <p class="cm-caption">
+            Notice that <code>multiple_anomalies</code> overlaps strongly with both single-fault classes and <code>normal</code> (17/37 correct). The CNN uses <code>GlobalAveragePooling2D</code>, which pools spatial locations globally and loses exact LED coordinates.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scientific Integrity & Limitations -->
+    <section class="integrity-panel" aria-label="Scientific integrity and limitations">
+      <h2>Scientific Integrity &amp; Limitations</h2>
+      <p class="integrity-intro">
+        PixelGuard is an educational computer-vision prototype. Its metrics should be interpreted strictly within the boundaries below:
+      </p>
+      <ul class="integrity-list">
+        <li><strong>Synthetic dataset origin:</strong> All 1,000 images (250 per class) were procedurally generated by <code>generate_dataset.py</code> using PIL ellipses, 4 LED colors, 4 dark backgrounds, and uniform brightness jitter (0.75–1.15).</li>
+        <li><strong>Fixed digit-8 reference limitation:</strong> Every sample is a perturbation of one fixed 8×8 digit-8 pattern. The model has never seen other digits, letters, resolutions, camera angles, glare, or backgrounds.</li>
+        <li><strong>69.33% Experiment 3 test accuracy:</strong> The selected model (<code>model/pixelguard_best.keras</code>) correctly classified 104 of 150 synthetic test images (macro F1 = 0.69). <code>multiple_anomalies</code> remains the weakest class (F1 = 0.48).</li>
+        <li><strong>Experiment 4 excluded:</strong> Experiment 4 scored 24.67% test accuracy by collapsing to one class and was deliberately rejected.</li>
+        <li><strong>Same-distribution test split &amp; style-group note:</strong> The train/val/test splits (700/150/150) come from the same synthetic generator. Because <code>train_model.py</code> splits per image rather than by shared visual-style group (<code>number</code>), matching color/brightness styles can appear across splits.</li>
+        <li><strong>No real-world generalisation claim:</strong> Results do <em>not</em> establish generalisation to arbitrary LED displays, real-world photographs, or physical hardware matrices.</li>
+        <li><strong>Visual patterns only:</strong> PixelGuard classifies visual appearance patterns in 64×64 RGB images; it does <em>not</em> measure voltage, current, solder joints, drivers, or diagnose electrical faults.</li>
+        <li><strong>Training-code provenance note:</strong> <code>model/evaluation.txt</code> keeps a legacy header reading <code>EXPERIMENT 2</code> from <code>train_model.py</code>, while <code>dataset/metadata.json</code> identifies the run as Experiment 3. The original <code>.keras</code> file was preserved untouched.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>
+        <strong>PixelGuard</strong> — Client-Side LED Matrix Fault Recognition (TF.js LayersModel, lossless float32).<br />
+        No cookies, no analytics, no image uploads. Everything runs locally in your browser.
+      </div>
+      <div class="footer-hash">
+        Source model SHA-256:<br />
+        <span id="model-sha256">36074a4b2921853f96644ee5f5447dbb0efb4f0127e07148a1b859d16795ef54</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./inference.js"></script>
+  <script src="./generator.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

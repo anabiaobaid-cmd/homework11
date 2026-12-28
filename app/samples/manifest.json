@@ -1,0 +1,114 @@
+[
+  {
+    "filename": "normal_test_1.png",
+    "true_class": "normal",
+    "predicted_class": "normal",
+    "color": "Amber",
+    "source_file": "normal_0053.png",
+    "split": "test",
+    "keras_probabilities": [
+      0.384744,
+      0.059502,
+      0.280044,
+      0.27571
+    ]
+  },
+  {
+    "filename": "normal_test_2.png",
+    "true_class": "normal",
+    "predicted_class": "normal",
+    "color": "Red",
+    "source_file": "normal_0135.png",
+    "split": "test",
+    "keras_probabilities": [
+      0.374089,
+      0.063321,
+      0.303052,
+      0.259538
+    ]
+  },
+  {
+    "filename": "missing_pixels_test_1.png",
+    "true_class": "missing_pixels",
+    "predicted_class": "missing_pixels",
+    "color": "Amber",
+    "source_file": "missing_pixels_0099.png",
+    "split": "test",
+    "keras_probabilities": [
+      0.0189,
+      0.791744,
+      0.000197,
+      0.18916
+    ]
+  },
+  {
+    "filename": "missing_pixels_test_2.png",
+    "true_class": "missing_pixels",
+    "predicted_class": "missing_pixels",
+    "color": "Cyan",
+    "source_file": "missing_pixels_0244.png",
+    "split": "test",
+    "keras_probabilities": [
+      0.023254,
+      0.775575,
+      0.000326,
+      0.200846
+    ]
+  },
+  {
+    "filename": "unexpected_pixels_test_1.png",
+    "true_class": "unexpected_pixels",
+    "predicted_class": "unexpected_pixels",
+    "color": "Cyan",
+    "source_file": "unexpected_pixels_0128.png",
+    "split": "test",
+    "keras_probabilities": [
+      0.142591,
+      0.000584,
+      0.831743,
+      0.025082
+    ]
+  },
+  {
+    "filename": "unexpected_pixels_test_2.png",
+    "true_class": "unexpected_pixels",
+    "predicted_class": "unexpected_pixels",
+    "color": "Amber",
+    "source_file": "unexpected_pixels_0069.png",
+    "split": "test",
+    "keras_probabilities": [
+      0.155116,
+      0.000826,
+      0.815277,
+      0.028782
+    ]
+  },
+  {
+    "filename": "multiple_anomalies_test_1.png",
+    "true_class": "multiple_anomalies",
+    "predicted_class": "multiple_anomalies",
+    "color": "Cyan",
+    "source_file": "multiple_anomalies_0003.png",
+    "split": "test",
+    "keras_probabilities": [
+      0.271779,
+      0.205496,
+      0.066046,
+      0.456678
+    ]
+  },
+  {
+    "filename": "multiple_anomalies_test_2.png",
+    "true_class": "multiple_anomalies",
+    "predicted_class": "multiple_anomalies",
+    "color": "Amber",
+    "source_file": "multiple_anomalies_0215.png",
+    "split": "test",
+    "keras_probabilities": [
+      0.313767,
+      0.16606,
+      0.094537,
+      0.425636
+    ]
+  }
+]

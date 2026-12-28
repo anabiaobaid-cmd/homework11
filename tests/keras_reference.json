@@ -1,0 +1,143 @@
+{
+  "source_model_sha256": "36074a4b2921853f96644ee5f5447dbb0efb4f0127e07148a1b859d16795ef54",
+  "max_abs_diff_dataset_1000": 9.5367431640625e-07,
+  "max_abs_diff_inf_keras_1000": 0.0,
+  "argmax_agreement_1000": 1000,
+  "max_abs_diff_unseen_20": 4.172325134277344e-07,
+  "argmax_agreement_unseen_20": 20,
+  "unseen_accuracy_20": 0.75,
+  "cases": [
+    {
+      "id": "test_0_missing_pixels_0135.png",
+      "path": "dataset/missing_pixels/missing_pixels_0135.png",
+      "true_class": "missing_pixels",
+      "keras_probs": [
+        0.14511147141456604,
+        0.4576553702354431,
+        0.015630360692739487,
+        0.38160279393196106
+      ]
+    },
+    {
+      "id": "test_1_missing_pixels_0151.png",
+      "path": "dataset/missing_pixels/missing_pixels_0151.png",
+      "true_class": "missing_pixels",
+      "keras_probs": [
+        0.20337581634521484,
+        0.3644576966762543,
+        0.03665947914123535,
+        0.3955070376396179
+      ]
+    },
+    {
+      "id": "test_2_multiple_anomalies_0215.png",
+      "path": "dataset/multiple_anomalies/multiple_anomalies_0215.png",
+      "true_class": "multiple_anomalies",
+      "keras_probs": [
+        0.31376734375953674,
+        0.16605991125106812,
+        0.09453660994768143,
+        0.4256361722946167
+      ]
+    },
+    {
+      "id": "test_3_multiple_anomalies_0072.png",
+      "path": "dataset/multiple_anomalies/multiple_anomalies_0072.png",
+      "true_class": "multiple_anomalies",
+      "keras_probs": [
+        0.33484911918640137,
+        0.13720746338367462,
+        0.16791322827339172,
+        0.3600302040576935
+      ]
+    },
+    {
+      "id": "test_4_multiple_anomalies_0098.png",
+      "path": "dataset/multiple_anomalies/multiple_anomalies_0098.png",
+      "true_class": "multiple_anomalies",
+      "keras_probs": [
+        0.06561338156461716,
+        0.6560975909233093,
+        0.003532137954607606,
+        0.2747568190097809
+      ]
+    },
+    {
+      "id": "test_5_missing_pixels_0039.png",
+      "path": "dataset/missing_pixels/missing_pixels_0039.png",
+      "true_class": "missing_pixels",
+      "keras_probs": [
+        0.15388531982898712,
+        0.4494571387767792,
+        0.019201112911105156,
+        0.377456396818161
+      ]
+    },
+    {
+      "id": "test_6_normal_0104.png",
+      "path": "dataset/normal/normal_0104.png",
+      "true_class": "normal",
+      "keras_probs": [
+        0.3759358525276184,
+        0.042766839265823364,
+        0.3476910889148712,
+        0.23360620439052582
+      ]
+    },
+    {
+      "id": "test_7_normal_0009.png",
+      "path": "dataset/normal/normal_0009.png",
+      "true_class": "normal",
+      "keras_probs": [
+        0.3662167191505432,
+        0.053891751915216446,
+        0.34905263781547546,
+        0.2308388501405716
+      ]
+    },
+    {
+      "id": "test_8_unexpected_pixels_0163.png",
+      "path": "dataset/unexpected_pixels/unexpected_pixels_0163.png",
+      "true_class": "unexpected_pixels",
+      "keras_probs": [
+        0.18975763022899628,
+        0.0022925313096493483,
+        0.7612987756729126,
+        0.04665105789899826
+      ]
+    },
+    {
+      "id": "test_9_multiple_anomalies_0095.png",
+      "path": "dataset/multiple_anomalies/multiple_anomalies_0095.png",
+      "true_class": "multiple_anomalies",
+      "keras_probs": [
+        0.36612066626548767,
+        0.046035442501306534,
+        0.3567259907722473,
+        0.23111791908740997
+      ]
+    },
+    {
+      "id": "test_10_multiple_anomalies_0202.png",
+      "path": "dataset/multiple_anomalies/multiple_anomalies_0202.png",
+      "true_class": "multiple_anomalies",
+      "keras_probs": [
+        0.15881027281284332,
+        0.4043141007423401,
+        0.01685352995991707,
+        0.42002204060554504
+      ]
+    },
+    {
+      "id": "test_11_multiple_anomalies_0003.png",
+      "path": "dataset/multiple_anomalies/multiple_anomalies_0003.png",
+      "true_class": "multiple_anomalies",
+      "keras_probs": [
+        0.271779328584671,
+        0.2054964005947113,
+        0.0660458356142044,
+        0.4566784203052521
+      ]
+    }
+  ]
+}

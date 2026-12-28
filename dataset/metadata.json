@@ -1,0 +1,19 @@
+{
+    "experiment": 3,
+    "reference_pattern": "fixed digit 8",
+    "images_per_class": 250,
+    "total_images": 1000,
+    "classes": [
+        "normal",
+        "missing_pixels",
+        "unexpected_pixels",
+        "multiple_anomalies"
+    ],
+    "image_size": [
+        256,
+        256
+    ],
+    "data_type": "synthetic",
+    "colour_independent_of_class": true,
+    "shared_visual_style_per_image_group": true
+}

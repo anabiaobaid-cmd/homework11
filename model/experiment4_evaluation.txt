@@ -1,0 +1,21 @@
+PIXELGUARD - EXPERIMENT 4
+
+Test loss: 1.3941
+Test accuracy: 0.2467
+
+                    precision    recall  f1-score   support
+
+            normal       0.00      0.00      0.00        38
+    missing_pixels       0.00      0.00      0.00        37
+ unexpected_pixels       0.00      0.00      0.00        38
+multiple_anomalies       0.25      1.00      0.40        37
+
+          accuracy                           0.25       150
+         macro avg       0.06      0.25      0.10       150
+      weighted avg       0.06      0.25      0.10       150
+
+Confusion matrix:
+[[ 0  0  0 38]
+ [ 0  0  0 37]
+ [ 0  0  0 38]
+ [ 0  0  0 37]]
