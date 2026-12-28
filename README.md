@@ -6,6 +6,53 @@ A client-side computer vision web application that classifies visual fault patte
 
 ---
 
+## How to Use PixelGuard (Plain-English Guide)
+
+Think of PixelGuard like a small visual checker for an **8×8 LED matrix displaying the digit `8`**. You give it an image of the LED grid, and it tells you whether the pattern looks normal, missing a few lights, showing extra lights, or both—all right inside your web browser.
+
+### Step 1: Open the App
+- **Online (after GitHub Pages is turned on):** Open `https://anabiaobaid-cmd.github.io/homework11/` in any modern browser.
+- **On your own computer:** Open a terminal inside the `PixelGuard/app` folder, run:
+  ```powershell
+  py -m http.server 8000
+  ```
+  and visit [http://localhost:8000](http://localhost:8000).  
+  *(Don't just double-click `app/index.html`—browsers block local model files from loading over `file://` for security reasons. If you do, the page will remind you with the exact command above.)*
+
+Wait a moment until the pill in the top-right corner turns blue and reads **`Model Ready • 0.10 MB`**.
+
+### Step 2: Pick an Image to Check (3 Easy Ways)
+1. **Upload your own image:** Click the upload box (or drag and drop a PNG, JPG, WebP, or BMP image onto it).
+2. **Try a ready-made test sample:** Click any of the **8 sample thumbnails** below the buttons (2 real held-out test images from each category, in different LED colors).
+3. **Create a brand-new unseen image:** Pick a class (or **Random class**) from the dropdown at the bottom of the left panel and click **Generate Unseen Sample**. Your browser will draw a completely new synthetic LED image on the spot.
+
+After choosing an image, you will see **two side-by-side previews**:
+- **Preview:** The original image you loaded (for example `256×256`).
+- **Model Input (`64×64 NN`):** The smaller pixelated version the AI actually looks at.
+
+### Step 3: Run the Prediction
+Click the bright blue **Predict Fault Pattern** button. In a fraction of a second (no internet needed!), the right panel updates with:
+- **Predicted Visual Pattern:** The model's best guess and its **Confidence %** (how strongly it leans toward that guess).
+- **Match badge** *(shown for samples and generated images)*: A green **✓ Matches label** badge when it guessed right, or an amber **⚠** notice when it got fooled.
+- **Probability Bars:** Four bars showing the model's exact score for every class (they always add up to `100%` / `1.000000`).
+- **Timing strip:** Shows how many milliseconds your browser took to analyze the image.
+
+Click **Clear** anytime to wipe the workspace and try another image.
+
+### What Each Result Means (In Simple Words)
+- **Normal (`normal`)** — Looks like a clean, complete digit `8`.
+- **Missing Pixels (`missing_pixels`)** — Looks like 2 to 5 LEDs that *should* be glowing are switched off.
+- **Unexpected Pixels (`unexpected_pixels`)** — Looks like 2 to 5 LEDs that *should* stay dark are glowing by mistake.
+- **Multiple Anomalies (`multiple_anomalies`)** — Looks like a mix of both: some lights are missing *and* some extra lights are on at the same time.
+
+### Good Things to Know
+- **Don't expect 100% perfection:** The model's test accuracy is **69.33%**, so it makes mistakes—especially on **`multiple_anomalies`**, which often gets confused with the other classes. Even on the built-in samples, watching where its confidence is high vs. uncertain is part of the experiment.
+- **It only understands this specific digit-`8` style:** It was trained on synthetic (computer-drawn) images of a single digit `8`, not photos of real electronics, other numbers, or rotated displays.
+- **Visual patterns only:** It cannot actually test electricity, wires, or broken hardware—it only looks at the image colors and shapes.
+- **Your photos stay private:** Nothing you upload ever leaves your device.
+
+---
+
 ## 1. Project Overview & Research Question
 
 **Research question:** *Can a compact convolutional neural network (CNN) trained exclusively on synthetic 8×8 LED matrix images distinguish four visual pattern classes—`normal`, `missing_pixels`, `unexpected_pixels`, and `multiple_anomalies`—and run reliably offline in a browser with lossless numerical parity to the original Keras model?*
